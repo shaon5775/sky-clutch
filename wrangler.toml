@@ -4,4 +4,4 @@ pages_build_output_dir = "."
 
 [[kv_namespaces]]
 binding = "SCORES"
-id = "replace-with-your-kv-namespace-id"
+id = "da9cfcd8ddbd4423b731521694b0c178"
