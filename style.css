@@ -28,6 +28,7 @@ button { font: inherit; font-weight: 800; letter-spacing: 2px; font-size: clamp(
   padding: 14px 36px; border: none; border-radius: 40px; background: var(--cyan); color: var(--sky1); cursor: pointer;
   box-shadow: 0 6px 24px #4fd1ff66; }
 button:active { transform: scale(0.97); }
+button:focus-visible, #tag:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
 button.ghost { background: transparent; color: var(--white); border: 2px solid var(--white); box-shadow: none; }
 .board-wrap { min-width: 240px; }
 #board { list-style: none; font-family: Consolas, monospace; font-size: clamp(13px, 1.7vw, 17px); line-height: 1.5; }
@@ -40,4 +41,7 @@ button.ghost { background: transparent; color: var(--white); border: 2px solid v
 #tag { font: inherit; font-weight: 800; font-size: 28px; width: 7ch; text-align: center; text-transform: uppercase;
   padding: 8px; border-radius: 10px; border: 2px solid var(--cyan); background: #0b1e3f; color: var(--white); }
 #name-entry { display: flex; flex-direction: column; align-items: center; gap: 8px; }
-@media (max-width: 600px) { #qr-wrap { display: none; } }
+@media (max-width: 600px) {
+  #qr-wrap { display: none; }
+  .panel { overflow-y: auto; justify-content: flex-start; padding-top: 24px; padding-bottom: 24px; }
+}

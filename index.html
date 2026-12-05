@@ -25,7 +25,7 @@
   </ul>
   <button id="play">TAP TO PLAY</button>
   <div class="board-wrap">
-    <h2>TODAY'S TOP 10</h2>
+    <h2>GLOBAL TOP 10</h2>
     <ol id="board"></ol>
   </div>
   <div id="qr-wrap">
@@ -40,8 +40,8 @@
   <p id="stats"></p>
   <p id="rank"></p>
   <div id="name-entry">
-    <p>Enter your tag</p>
-    <input id="tag" maxlength="6" autocomplete="off" spellcheck="false" placeholder="YOU">
+    <label for="tag">Your tag (3–6 letters or numbers)</label>
+    <input id="tag" maxlength="6" autocomplete="off" spellcheck="false" placeholder="YOU" aria-label="Your 3 to 6 character player tag">
     <button id="save">SAVE</button>
   </div>
   <button id="again" class="ghost">PLAY AGAIN</button>

@@ -1,0 +1,7 @@
+name = "sky-clutch"
+compatibility_date = "2026-12-05"
+pages_build_output_dir = "."
+
+[[kv_namespaces]]
+binding = "SCORES"
+id = "replace-with-your-kv-namespace-id"

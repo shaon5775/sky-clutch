@@ -4,9 +4,11 @@
 'use strict';
 
 const ROUND_SECONDS = 60;
+const MAX_SCORE = 20000;
 const PERFECT_WINDOW = 0.10;   // seconds either side of the ring touching the orb
 const GOOD_WINDOW = 0.25;
 const BOARD_KEY = 'skyclutch.board.v1';
+const SCORES_URL = '/api/scores';
 
 const canvas = document.getElementById('game');
 const ctx = canvas.getContext('2d');
@@ -31,6 +33,8 @@ const state = {
   orbs: [], pops: [], clouds: [],
   nextSpawn: 0,
 };
+
+let globalBoard = null;
 
 for (let i = 0; i < 9; i++) {
   state.clouds.push({ x: Math.random(), y: Math.random(), s: 0.5 + Math.random(), v: 0.004 + Math.random() * 0.01 });
@@ -64,13 +68,13 @@ function judge(orb) {
 
 function hit(orb, grade) {
   const base = grade === 'PERFECT' ? 100 : 50;
-  const gained = base * state.combo;
+  const gained = Math.min(base * state.combo, MAX_SCORE - state.score);
   state.score += gained;
   state.hits++;
   if (grade === 'PERFECT') state.perfects++;
   state.combo = Math.min(8, state.combo + (grade === 'PERFECT' ? 1 : 0.5));
   state.bestCombo = Math.max(state.bestCombo, state.combo);
-  state.pops.push({ x: orb.x, y: orb.y, text: `${grade} +${gained}`, color: grade === 'PERFECT' ? '#ffd166' : '#4fd1ff', t: 0 });
+  state.pops.push({ x: orb.x, y: orb.y, text: gained ? `${grade} +${gained}` : 'MAX SCORE', color: grade === 'PERFECT' ? '#ffd166' : '#4fd1ff', t: 0 });
   beep(grade === 'PERFECT' ? 880 : 660, 0.06);
   state.orbs.splice(state.orbs.indexOf(orb), 1);
 }
@@ -140,12 +144,10 @@ function finish() {
   const total = state.hits + state.misses;
   const acc = total ? Math.round((100 * state.hits) / total) : 0;
   $('stats').textContent = `${state.hits} hits · ${state.perfects} perfect · best combo x${Math.floor(state.bestCombo)} · ${acc}% accuracy`;
-  const board = loadBoard();
-  const place = board.filter((e) => e.score > state.score).length + 1;
-  $('rank').textContent = place <= 10 ? `That's #${place} today!` : 'Not in the top 10 yet — one more try?';
-  $('name-entry').classList.toggle('hidden', place > 10);
+  $('rank').textContent = 'Enter a tag to submit your score to the global leaderboard.';
+  $('name-entry').classList.remove('hidden');
   $('over').classList.remove('hidden');
-  if (place <= 10) setTimeout(() => $('tag').focus(), 50);
+  setTimeout(() => $('tag').focus(), 50);
 }
 
 function loadBoard() {
@@ -153,24 +155,91 @@ function loadBoard() {
 }
 function saveBoard(b) { try { localStorage.setItem(BOARD_KEY, JSON.stringify(b)); } catch (_) { /* private mode */ } }
 function renderBoard() {
-  const b = loadBoard();
-  $('board').innerHTML = b.length
-    ? b.map((e) => `<li><span>${e.tag}</span><span>${e.score.toLocaleString()}</span></li>`).join('')
-    : '<li><span>Be the first!</span><span></span></li>';
+  const b = (globalBoard || loadBoard()).slice(0, 10);
+  const list = $('board');
+  list.replaceChildren();
+  if (!b.length) {
+    const item = document.createElement('li');
+    item.textContent = 'Be the first!';
+    list.append(item);
+    return;
+  }
+  for (const entry of b) {
+    const item = document.createElement('li');
+    const tag = document.createElement('span');
+    const score = document.createElement('span');
+    tag.textContent = entry.tag;
+    score.textContent = Number(entry.score).toLocaleString();
+    item.append(tag, score);
+    list.append(item);
+  }
+}
+
+async function fetchWithTimeout(url, options = {}) {
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 5000);
+  try {
+    return await fetch(url, { ...options, signal: controller.signal, cache: 'no-store' });
+  } finally {
+    clearTimeout(timeout);
+  }
+}
+
+async function refreshBoard() {
+  try {
+    const response = await fetchWithTimeout(SCORES_URL, { headers: { Accept: 'application/json' } });
+    if (!response.ok) throw new Error('Leaderboard request failed');
+    const data = await response.json();
+    if (!data || !Array.isArray(data.scores)) throw new Error('Invalid leaderboard response');
+    globalBoard = data.scores
+      .filter((entry) => entry && /^[A-Z0-9]{3,6}$/.test(entry.tag)
+        && Number.isInteger(entry.score) && entry.score >= 0 && entry.score <= 20000)
+      .slice(0, 10);
+  } catch (_) {
+    globalBoard = null;
+  }
+  renderBoard();
+}
+
+async function submitScore(entry) {
+  try {
+    const response = await fetchWithTimeout(SCORES_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+      body: JSON.stringify({ tag: entry.tag, score: entry.score }),
+    });
+    if (!response.ok) throw new Error('Score submission failed');
+    await refreshBoard();
+  } catch (_) {
+    globalBoard = null;
+    renderBoard();
+  }
 }
 
 $('play').addEventListener('click', start);
 $('again').addEventListener('click', () => { $('over').classList.add('hidden'); $('title').classList.remove('hidden'); renderBoard(); });
 $('save').addEventListener('click', () => {
-  const tag = ($('tag').value || 'ANON').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6) || 'ANON';
+  const tag = $('tag').value.trim().toUpperCase();
+  if (!/^[A-Z0-9]{3,6}$/.test(tag)) {
+    $('tag').setCustomValidity('Enter 3–6 letters or numbers.');
+    $('tag').reportValidity();
+    return;
+  }
+  $('tag').setCustomValidity('');
+  const entry = { tag, score: state.score, at: Date.now() };
   const b = loadBoard();
-  b.push({ tag, score: state.score, at: Date.now() });
+  b.push(entry);
   b.sort((a, c) => c.score - a.score);
   saveBoard(b.slice(0, 10));
+  $('save').disabled = true;
   $('tag').value = '';
+  $('tag').blur();
   $('over').classList.add('hidden'); $('title').classList.remove('hidden');
+  globalBoard = null;
   renderBoard();
+  submitScore(entry).finally(() => { $('save').disabled = false; });
 });
+$('tag').addEventListener('input', () => $('tag').setCustomValidity(''));
 $('tag').addEventListener('keydown', (e) => { if (e.key === 'Enter') $('save').click(); });
 
 // ---------------------------------------------------------------- loop
@@ -239,6 +308,7 @@ function frame(now) {
 }
 
 renderBoard();
+refreshBoard();
 try { new QRCode($('qr'), { text: location.href, width: 96, height: 96 }); } catch (_) { $('qr-wrap').classList.add('hidden'); }
 requestAnimationFrame(frame);
 
