@@ -56,8 +56,8 @@ export async function onRequestPost({ request, env }) {
   if (!entry || typeof entry.tag !== 'string' || !/^[A-Z0-9]{3,6}$/.test(entry.tag)) {
     return jsonResponse({ error: 'Tag must be 3–6 uppercase letters or numbers.' }, 400);
   }
-  if (!Number.isInteger(entry.score) || entry.score < 0 || entry.score > 20000) {
-    return jsonResponse({ error: 'Score must be an integer from 0 to 20000.' }, 400);
+  if (!Number.isInteger(entry.score) || entry.score <= 0 || entry.score > 20000) {
+    return jsonResponse({ error: 'Score must be an integer from 1 to 20000.' }, 400);
   }
 
   try {

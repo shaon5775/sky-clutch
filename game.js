@@ -262,13 +262,16 @@ function finish() {
     try { localStorage.setItem(BEST_KEY, String(state.score)); } catch (_) { /* private mode */ }
   }
   $('best-badge').classList.toggle('hidden', !state.newBest);
-  $('name-entry').classList.remove('hidden');
-  $('save').disabled = false;
-  $('save').textContent = 'SAVE';
+  $('name-entry').classList.toggle('hidden', state.score === 0);
+  $('rank').classList.toggle('hidden', state.score === 0);
+  if (state.score > 0) {
+    $('save').disabled = false;
+    $('save').textContent = 'SAVE';
+  }
   $('rank').textContent = rankMessage(state.score, globalBoard);
   $('over').classList.remove('hidden');
   beep('game-over');
-  setTimeout(() => $('tag').focus(), 50);
+  if (state.score > 0) setTimeout(() => $('tag').focus(), 50);
 }
 
 function rankMessage(score, board) {

@@ -52,13 +52,14 @@ test('POST accepts valid scores and rejects invalid tags or score ranges', async
   assert.deepEqual((await accepted.json()).score, { tag: 'ABC123', score: 20000 });
   assert.equal((await post(kv, { tag: 'abC', score: 10 })).status, 400);
   assert.equal((await post(kv, { tag: 'AB', score: 10 })).status, 400);
+  assert.equal((await post(kv, { tag: 'ABC', score: 0 })).status, 400);
   assert.equal((await post(kv, { tag: 'ABC', score: 20001 })).status, 400);
   assert.equal((await post(kv, { tag: 'ABC', score: 1.5 })).status, 400);
 });
 
 test('POST applies a per-IP rate limit', async () => {
   const kv = new MemoryKV();
-  for (let i = 0; i < 10; i++) assert.equal((await post(kv, { tag: 'ABC', score: i })).status, 201);
+  for (let i = 1; i <= 10; i++) assert.equal((await post(kv, { tag: 'ABC', score: i })).status, 201);
   assert.equal((await post(kv, { tag: 'ABC', score: 11 })).status, 429);
   assert.equal((await post(kv, { tag: 'ABC', score: 11 }, '192.0.2.2')).status, 201);
 });

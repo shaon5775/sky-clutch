@@ -21,6 +21,7 @@ test('rankForScore accounts for higher scores and places ties after existing ent
 test('rankForScore returns null outside the top ten or for invalid input', () => {
   const board = Array.from({ length: 10 }, (_, index) => ({ tag: `TAG${index}`, score: 1000 - index }));
   assert.equal(rankForScore(0, board), null);
+  assert.equal(rankForScore(0, []), null);
   assert.equal(rankForScore(-1, board), null);
   assert.equal(rankForScore(20001, board), null);
   assert.equal(rankForScore(10.5, board), null);
