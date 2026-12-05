@@ -8,12 +8,15 @@
 </head>
 <body>
 <canvas id="game"></canvas>
+<button id="mute" class="ghost" type="button" aria-pressed="false" aria-label="Mute sound">SOUND: ON</button>
 
 <div id="hud" class="hidden">
-  <div><span class="label">SCORE</span><span id="score">0</span></div>
-  <div><span class="label">COMBO</span><span id="combo">x1</span></div>
+  <div><span class="label">SCORE</span><span id="score" aria-live="polite" aria-atomic="true">0</span></div>
+  <div id="combo-box"><span class="label">COMBO</span><span id="combo" aria-live="polite" aria-atomic="true">x1</span></div>
   <div><span class="label">TIME</span><span id="time">60</span></div>
 </div>
+
+<div id="countdown" class="hidden" aria-live="assertive" aria-atomic="true"></div>
 
 <section id="title" class="panel">
   <h1>SKY <span>CLUTCH</span></h1>
@@ -23,10 +26,18 @@
     <li><b>GOOD</b> — a little early or late: 50 pts</li>
     <li>Chain hits to grow your <b>combo</b> (up to x8). Missing an orb breaks it.</li>
   </ul>
-  <button id="play">TAP TO PLAY</button>
+  <button id="play" type="button">TAP TO PLAY</button>
   <div class="board-wrap">
     <h2>GLOBAL TOP 10</h2>
     <ol id="board"></ol>
+  </div>
+  <div id="attract" class="hidden" aria-live="polite">
+    <h2>LIVE DEMO</h2>
+    <p>Tap or press any key to return</p>
+    <div class="board-wrap">
+      <h2>GLOBAL TOP 10</h2>
+      <ol id="attract-board"></ol>
+    </div>
   </div>
   <div id="qr-wrap">
     <div id="qr"></div>
@@ -37,17 +48,19 @@
 <section id="over" class="panel hidden">
   <h1>TIME!</h1>
   <p class="big" id="final">0</p>
+  <p id="best-badge" class="badge hidden">NEW BEST</p>
   <p id="stats"></p>
   <p id="rank"></p>
   <div id="name-entry">
     <label for="tag">Your tag (3–6 letters or numbers)</label>
     <input id="tag" maxlength="6" autocomplete="off" spellcheck="false" placeholder="YOU" aria-label="Your 3 to 6 character player tag">
-    <button id="save">SAVE</button>
+    <button id="save" type="button">SAVE</button>
   </div>
-  <button id="again" class="ghost">PLAY AGAIN</button>
+  <button id="again" class="ghost" type="button">PLAY AGAIN</button>
 </section>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="game-logic.js"></script>
 <script src="game.js"></script>
 </body>
 </html>

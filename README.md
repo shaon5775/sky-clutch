@@ -7,6 +7,9 @@ Sky Clutch is a 60-second, one-tap timing game made for the Cloud9 esports event
 - Press **Tap to Play**, then tap or click an orb when its ring closes.
 - At an arcade booth, press **Space** or **Enter** to hit the oldest orb.
 - Perfect hits are worth 100 points and grow your combo; good hits are worth 50. Missing breaks the combo.
+- A 3-2-1-GO countdown starts each run; wait 20 seconds on the title screen to see the attract-mode demo and rotating leaderboard.
+- WebAudio blips, hit particles, floating scores, combo glow, and miss shake add feedback. Use the sound button or **M** to mute; reduced-motion preferences disable particles and shake.
+- The end screen marks a personal best and shows your global top-ten rank after score submission when the leaderboard is online.
 - After the round, enter a 3–6 character A–Z/0–9 tag and save your score.
 
 ## Run locally
