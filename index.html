@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Sky Clutch — 60-second booth game</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="game"></canvas>
+
+<div id="hud" class="hidden">
+  <div><span class="label">SCORE</span><span id="score">0</span></div>
+  <div><span class="label">COMBO</span><span id="combo">x1</span></div>
+  <div><span class="label">TIME</span><span id="time">60</span></div>
+</div>
+
+<section id="title" class="panel">
+  <h1>SKY <span>CLUTCH</span></h1>
+  <p class="tag">60 seconds. One finger. Hit every orb when its ring closes.</p>
+  <ul class="how">
+    <li><b>PERFECT</b> — tap when the ring touches the orb: 100 pts</li>
+    <li><b>GOOD</b> — a little early or late: 50 pts</li>
+    <li>Chain hits to grow your <b>combo</b> (up to x8). Missing an orb breaks it.</li>
+  </ul>
+  <button id="play">TAP TO PLAY</button>
+  <div class="board-wrap">
+    <h2>TODAY'S TOP 10</h2>
+    <ol id="board"></ol>
+  </div>
+  <div id="qr-wrap">
+    <div id="qr"></div>
+    <p>Scan to play on your phone</p>
+  </div>
+</section>
+
+<section id="over" class="panel hidden">
+  <h1>TIME!</h1>
+  <p class="big" id="final">0</p>
+  <p id="stats"></p>
+  <p id="rank"></p>
+  <div id="name-entry">
+    <p>Enter your tag</p>
+    <input id="tag" maxlength="6" autocomplete="off" spellcheck="false" placeholder="YOU">
+    <button id="save">SAVE</button>
+  </div>
+  <button id="again" class="ghost">PLAY AGAIN</button>
+</section>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
